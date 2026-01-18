@@ -1,0 +1,202 @@
+thermostat_schedule_livingroom:
+  name: "Thermostat schedule livingroom"
+  monday:
+    - from: "06:30:00"
+      to: "21:00:00"
+  tuesday:
+    - from: "06:30:00"
+      to: "21:00:00"
+  wednesday:
+    - from: "06:30:00"
+      to: "21:00:00"
+  thursday:
+    - from: "06:30:00"
+      to: "21:00:00"
+  friday:
+    - from: "06:30:00"
+      to: "21:00:00"
+  saturday:
+    - from: "08:00:00"
+      to: "21:00:00"
+#    - from: "22:00:00"
+#      to: "23:59:59"
+  sunday:
+    - from: "08:00:00"
+      to: "21:00:00"
+      
+thermostat_schedule_bedroom:
+  name: "Thermostat schedule bedroom"
+  monday:
+    - from: "00:00:01"
+      to: "06:00:00"
+    - from: "21:45:00"
+      to: "23:59:00"
+  tuesday:
+    - from: "00:00:01"
+      to: "06:00:00"
+    - from: "21:45:00"
+      to: "23:59:00"
+  wednesday:
+    - from: "00:00:01"
+      to: "06:00:00"
+    - from: "21:45:00"
+      to: "23:59:00"
+  thursday:
+    - from: "00:00:01"
+      to: "06:00:00"
+    - from: "21:45:00"
+      to: "23:59:00"
+  friday:
+    - from: "00:00:01"
+      to: "06:00:00"
+    - from: "21:45:00"
+      to: "23:59:00"
+  saturday:
+    - from: "00:00:01"
+      to: "06:00:00"
+    - from: "21:45:00"
+      to: "23:59:00"
+  sunday:
+    - from: "00:00:01"
+      to: "06:00:00"
+    - from: "21:45:00"
+      to: "23:59:00"
+
+thermostat_schedule_spareroom_1:
+  name: "Thermostat schedule spareroom_1"
+  monday:
+  monday:
+    - from: "00:00:01"
+      to: "06:00:00"
+    - from: "21:00:00"
+      to: "23:59:00"
+  tuesday:
+    - from: "00:00:01"
+      to: "06:00:00"
+    - from: "21:00:00"
+      to: "23:59:00"
+  wednesday:
+    - from: "00:00:01"
+      to: "06:00:00"
+    - from: "21:00:00"
+      to: "23:59:00"
+  thursday:
+    - from: "00:00:01"
+      to: "06:00:00"
+    - from: "21:00:00"
+      to: "23:59:00"
+  friday:
+    - from: "00:00:01"
+      to: "06:00:00"
+    - from: "21:00:00"
+      to: "23:59:00"
+  saturday:
+    - from: "00:00:01"
+      to: "06:00:00"
+    - from: "21:00:00"
+      to: "23:59:00"
+  sunday:
+    - from: "00:00:01"
+      to: "06:00:00"
+    - from: "21:00:00"
+      to: "23:59:00"
+      
+thermostat_schedule_spareroom_2:
+  name: "Thermostat schedule spareroom_2"
+  monday:
+    - from: "00:00:01"
+      to: "06:00:00"
+    - from: "21:00:00"
+      to: "23:59:00"
+  tuesday:
+    - from: "00:00:01"
+      to: "06:00:00"
+    - from: "21:00:00"
+      to: "23:59:00"
+  wednesday:
+    - from: "00:00:01"
+      to: "06:00:00"
+    - from: "21:00:00"
+      to: "23:59:00"
+  thursday:
+    - from: "00:00:01"
+      to: "06:00:00"
+    - from: "21:00:00"
+      to: "23:59:00"
+  friday:
+    - from: "00:00:01"
+      to: "06:00:00"
+    - from: "21:00:00"
+      to: "23:59:00"
+  saturday:
+    - from: "00:00:01"
+      to: "06:00:00"
+    - from: "21:00:00"
+      to: "23:59:00"
+  sunday:
+    - from: "00:00:01"
+      to: "06:00:00"
+    - from: "21:00:00"
+      to: "23:59:00"
+
+thermostat_schedule_study:
+  name: "Thermostat schedule study"
+  monday:
+#    - from: "05:30:00"
+#      to: "08:00:00"
+#    - from: "19:00:00"
+#      to: "22:30:00"
+  tuesday:
+#    - from: "05:30:00"
+#      to: "08:00:00"
+#    - from: "19:00:00"
+#      to: "22:30:00"
+  wednesday:
+#    - from: "05:30:00"
+#      to: "08:00:00"
+#    - from: "19:00:00"
+#      to: "22:30:00"
+  thursday:
+#    - from: "05:30:00"
+#      to: "08:00:00"
+#    - from: "20:30:00"
+#      to: "21:30:00"
+  friday:
+#    - from: "05:30:00"
+#      to: "08:00:00"
+#    - from: "19:00:00"
+#      to: "22:30:00"
+  saturday:
+#    - from: "05:30:00"
+#      to: "08:00:00"
+#    - from: "20:30:00"
+#      to: "21:30:00"
+  sunday:
+#    - from: "05:30:00"
+#      to: "08:00:00"
+#    - from: "20:30:00"
+#      to: "21:30:00"
+
+thermostat_schedule_test:
+  name: "Thermostat schedule test"
+  monday:
+    - from: "08:00:00"
+      to: "21:00:00"
+  tuesday:
+    - from: "08:00:00"
+      to: "21:00:00"
+  wednesday:
+    - from: "08:00:00"
+      to: "21:00:00"
+  thursday:
+    - from: "08:00:00"
+      to: "21:00:00"
+  friday:
+    - from: "08:00:00"
+      to: "21:00:00"
+  saturday:
+    - from: "11:12:00"
+      to: "21:00:00"
+  sunday:
+    - from: "08:00:00"
+      to: "21:00:00"

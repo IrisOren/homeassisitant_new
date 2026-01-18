@@ -1,0 +1,821 @@
+- id: '1732889965572'
+  alias: boiler_on_binary_sensor
+  description: ''
+  triggers:
+  - entity_id:
+    - binary_sensor.livingroom_trv_temp_switch_on
+    to: 'on'
+    for:
+      hours: 0
+      minutes: 0
+      seconds: 5
+    trigger: state
+  - entity_id:
+    - binary_sensor.mainbed_trv_temp_switch_on
+    to: 'on'
+    for:
+      hours: 0
+      minutes: 0
+      seconds: 5
+    trigger: state
+  - entity_id:
+    - binary_sensor.spareroom1_trv_temp_switch_on
+    to: 'on'
+    for:
+      hours: 0
+      minutes: 0
+      seconds: 5
+    trigger: state
+  conditions:
+  - condition: state
+    entity_id: binary_sensor.at_least_one_trv_active
+    state: 'on'
+  - condition: or
+    conditions:
+    - condition: state
+      entity_id: binary_sensor.livingroom_trv_temp_switch_on
+      state: 'on'
+    - condition: state
+      entity_id: binary_sensor.mainbed_trv_temp_switch_on
+      state: 'on'
+    - condition: state
+      entity_id: binary_sensor.spareroom1_trv_temp_switch_on
+      state: 'on'
+  actions:
+  - data_template:
+      entity_id: climate.moes_bht_002_thermostat_boiler_thermostat
+      temperature: 24
+      hvac_mode: heat
+    action: climate.set_temperature
+  - if:
+    - condition: and
+      conditions:
+      - condition: state
+        entity_id: binary_sensor.livingroom_trv_temp_switch_on
+        state: 'off'
+      - condition: state
+        entity_id: binary_sensor.bedroom_trv_temp_switch_on
+        state: 'off'
+      - condition: state
+        entity_id: binary_sensor.spare_room_1_trv_temp_switch_on
+        state: 'off'
+    then:
+    - device_id: 20dc01c3259704cb2f837d1d39ded34d
+      domain: climate
+      entity_id: 63697b96cb8740ab1b43e0c0dd868897
+      type: set_hvac_mode
+      hvac_mode: 'off'
+  mode: single
+- id: '1732892387161'
+  alias: boiler_off_binary_sensor
+  description: ''
+  triggers:
+  - entity_id:
+    - binary_sensor.livingroom_trv_temp_switch_on
+    from: 'on'
+    to: 'off'
+    for:
+      hours: 0
+      minutes: 0
+      seconds: 30
+    trigger: state
+  - entity_id:
+    - binary_sensor.mainbed_trv_temp_switch_on
+    from: 'on'
+    to: 'off'
+    for:
+      hours: 0
+      minutes: 0
+      seconds: 30
+    trigger: state
+  - entity_id:
+    - binary_sensor.spareroom1_trv_temp_switch_on
+    from: 'on'
+    to: 'off'
+    for:
+      hours: 0
+      minutes: 0
+      seconds: 30
+    trigger: state
+  conditions:
+  - alias: Test that all TRVs temps are below set temp
+    condition: and
+    conditions:
+    - condition: not
+      conditions:
+      - condition: state
+        entity_id: binary_sensor.spareroom1_trv_temp_switch_on
+        state: 'on'
+    - condition: not
+      conditions:
+      - condition: state
+        entity_id: binary_sensor.mainbed_trv_temp_switch_on
+        state: 'on'
+    - condition: not
+      conditions:
+      - condition: state
+        entity_id: binary_sensor.livingroom_trv_temp_switch_on
+        state: 'on'
+  actions:
+  - device_id: 20dc01c3259704cb2f837d1d39ded34d
+    domain: climate
+    entity_id: 63697b96cb8740ab1b43e0c0dd868897
+    type: set_hvac_mode
+    hvac_mode: 'off'
+- id: '1732893298418'
+  alias: mainbed_set_temp_scheduled
+  description: Set bedroom thermostat to on and off temps
+  triggers:
+  - entity_id: schedule.thermostat_schedule_bedroom
+    variables:
+      t_state: '{{trigger.to_state.state}}'
+    trigger: state
+  - entity_id: input_button.set_schedule_temp_bedroom
+    variables:
+      t_state: 'on'
+    trigger: state
+  conditions:
+  - condition: and
+    conditions:
+    - condition: template
+      value_template: '{{ is_state(''schedule.thermostat_schedule_bedroom'', t_state)
+        }}'
+    - condition: device
+      device_id: 9470e8ee43e6bb1619a36a1590b2b378
+      domain: climate
+      entity_id: 0f58174527e47da764c95cd45b8ef49b
+      type: is_hvac_mode
+      hvac_mode: heat
+    - condition: template
+      value_template: '{{is_state_attr(''automation.boost_bedroom_2'', ''current'',
+        0)}}'
+  actions:
+  - target:
+      entity_id: climate.lumi_lumi_airrtc_agl001_thermostat
+    data:
+      temperature: '{{ iif(t_state == "on", states("input_number.schedule_target_temp_bedroom"),
+        7) }}'
+      hvac_mode: heat
+    action: climate.set_temperature
+  mode: single
+- id: '1732967250520'
+  alias: pause_bedroom_heat_schedule
+  description: ''
+  triggers:
+  - entity_id: input_button.pause_run_bedroom
+    trigger: state
+  conditions: []
+  actions:
+  - device_id: 9470e8ee43e6bb1619a36a1590b2b378
+    domain: climate
+    entity_id: 0f58174527e47da764c95cd45b8ef49b
+    type: set_hvac_mode
+    hvac_mode: 'off'
+  - delay:
+      hours: 0
+      minutes: 0
+      seconds: 5
+      milliseconds: 0
+  - if:
+    - condition: state
+      entity_id: binary_sensor.at_least_one_trv_heating
+      state: 'off'
+    then:
+    - device_id: 20dc01c3259704cb2f837d1d39ded34d
+      domain: climate
+      entity_id: 63697b96cb8740ab1b43e0c0dd868897
+      type: set_hvac_mode
+      hvac_mode: 'off'
+  - delay: '{{(states(''input_number.heating_pause_hrs_bedroom'')|float) * 3600}}'
+  - device_id: 9470e8ee43e6bb1619a36a1590b2b378
+    domain: climate
+    entity_id: 0f58174527e47da764c95cd45b8ef49b
+    type: set_hvac_mode
+    hvac_mode: heat
+  mode: single
+- id: '1733077285977'
+  alias: boost_bedroom
+  description: Boost bedroom heat for specified time
+  triggers:
+  - entity_id:
+    - input_button.boost_bedroom
+    trigger: state
+  conditions: []
+  actions:
+  - target:
+      entity_id: climate.lumi_lumi_airrtc_agl001_thermostat
+    data:
+      temperature: 24
+      hvac_mode: heat
+    enabled: true
+    action: climate.set_temperature
+  - delay: '{{(states(''input_number.boost_time_bedroom'')|float) * 60}}'
+  - if:
+    - condition: state
+      entity_id: schedule.thermostat_schedule_bedroom
+      state: 'on'
+    then:
+    - target:
+        entity_id: climate.lumi_lumi_airrtc_agl001_thermostat
+      data:
+        temperature: '{{states(''input_number.pre_boost_temp_bedroom'')}}'
+        hvac_mode: heat
+      action: climate.set_temperature
+    else:
+    - target:
+        entity_id: climate.lumi_lumi_airrtc_agl001_thermostat
+      data:
+        temperature: 7
+        hvac_mode: heat
+      enabled: true
+      action: climate.set_temperature
+    enabled: true
+  mode: single
+- id: '1733077543948'
+  alias: cancel_boost_bedroom
+  description: Cancel boost bedroom
+  triggers:
+  - entity_id:
+    - input_button.cancel_boost_bedroom
+    trigger: state
+  conditions: []
+  actions:
+  - if:
+    - condition: state
+      entity_id: schedule.thermostat_schedule_bedroom
+      state: 'on'
+    then:
+    - target:
+        entity_id: climate.lumi_lumi_airrtc_agl001_thermostat
+      data:
+        temperature: '{{states(''input_number.pre_boost_temp_bedroom'')}}'
+        hvac_mode: heat
+      action: climate.set_temperature
+    else:
+    - target:
+        entity_id: climate.lumi_lumi_airrtc_agl001_thermostat
+      data:
+        temperature: 7
+        hvac_mode: heat
+      enabled: true
+      action: climate.set_temperature
+    enabled: true
+  mode: single
+- id: '1733235958671'
+  alias: spareroom_1_set_temp_scheduled
+  description: Set spareroom_1 thermostat to on and off temps
+  triggers:
+  - entity_id: schedule.thermostat_schedule_spareroom_1
+    variables:
+      t_state: '{{trigger.to_state.state}}'
+    trigger: state
+  - entity_id: input_button.set_schedule_temp_spareroom_1
+    variables:
+      t_state: 'on'
+    trigger: state
+  conditions:
+  - condition: and
+    conditions:
+    - condition: template
+      value_template: '{{ is_state(''schedule.thermostat_schedule_spareroom_1'', t_state)
+        }}'
+    - condition: device
+      device_id: 391ae63110fe006740f864b644d9e561
+      domain: climate
+      entity_id: 67e24de877dd3f9c9696db48f4d6e988
+      type: is_hvac_mode
+      hvac_mode: heat
+    - condition: template
+      value_template: '{{is_state_attr(''automation.boost_spareroom_1_2'', ''current'',
+        0)}}'
+  actions:
+  - target:
+      entity_id: climate.lumi_lumi_airrtc_agl001_3_thermostat_2
+    data:
+      temperature: '{{ iif(t_state == "on", states("input_number.schedule_target_temp_spareroom_1"),
+        7) }}'
+      hvac_mode: heat
+    action: climate.set_temperature
+  mode: single
+- id: '1733236320821'
+  alias: boost_livingroom
+  description: Boost livingroom heat for specified time
+  triggers:
+  - entity_id:
+    - input_button.boost_livingroom
+    trigger: state
+  conditions: []
+  actions:
+  - target:
+      entity_id: input_number.pre_boost_temp_livingroom
+    data:
+      value: '{{ float(state_attr("climate.lumi_lumi_airrtc_agl001_2_thermostat_2",
+        "temperature"))}}'
+    action: input_number.set_value
+  - target:
+      entity_id: climate.lumi_lumi_airrtc_agl001_2_thermostat_2
+    data:
+      temperature: 24
+      hvac_mode: heat
+    enabled: true
+    action: climate.set_temperature
+  - delay: '{{(states(''input_number.boost_time_livingroom'')|float) * 60}}'
+  - if:
+    - condition: state
+      entity_id: schedule.thermostat_schedule_livingroom
+      state: 'on'
+    then:
+    - target:
+        entity_id: climate.lumi_lumi_airrtc_agl001_2_thermostat_2
+      data:
+        temperature: '{{states(''input_number.pre_boost_temp_livingroom'')}}'
+        hvac_mode: heat
+      action: climate.set_temperature
+    else:
+    - target:
+        entity_id: climate.lumi_lumi_airrtc_agl001_2_thermostat_2
+      data:
+        temperature: 7
+        hvac_mode: heat
+      enabled: true
+      action: climate.set_temperature
+    enabled: true
+  mode: single
+- id: '1733236436915'
+  alias: cancel_boost_livingroom
+  description: Cancel boost livingroom
+  triggers:
+  - entity_id:
+    - input_button.cancel_boost_livingroom
+    trigger: state
+  conditions: []
+  actions:
+  - if:
+    - condition: state
+      entity_id: schedule.thermostat_schedule_livingroom
+      state: 'on'
+    then:
+    - target:
+        entity_id: climate.lumi_lumi_airrtc_agl001_2_thermostat_2
+      data:
+        temperature: '{{states(''input_number.pre_boost_temp_livingroom'')}}'
+        hvac_mode: heat
+      action: climate.set_temperature
+    else:
+    - target:
+        entity_id: climate.lumi_lumi_airrtc_agl001_2_thermostat_2
+      data:
+        temperature: 7
+        hvac_mode: heat
+      enabled: true
+      action: climate.set_temperature
+    enabled: true
+  mode: single
+- id: '1733423836756'
+  alias: boost_boiler
+  description: Boost boiler heat for specified time independent of TRVs
+  triggers:
+  - entity_id:
+    - input_button.boost_boiler
+    trigger: state
+  conditions: []
+  actions:
+  - target:
+      entity_id: climate.moes_bht_002_thermostat_boiler_thermostat
+    data:
+      temperature: 24
+      hvac_mode: heat
+    enabled: true
+    action: climate.set_temperature
+  - delay: '{{(states(''input_number.boost_time_boiler'')|int) * 60}} '
+  - if:
+    - condition: state
+      entity_id: binary_sensor.at_least_one_trv_heating
+      state: 'on'
+    then:
+    - target:
+        entity_id: climate.moes_bht_002_thermostat_boiler_thermostat
+      data:
+        temperature: 24
+        hvac_mode: heat
+      action: climate.set_temperature
+    else:
+    - action: climate.set_hvac_mode
+      metadata: {}
+      data:
+        hvac_mode: 'off'
+      target:
+        device_id: 20dc01c3259704cb2f837d1d39ded34d
+    enabled: true
+  mode: single
+- id: '1733755406891'
+  alias: pause_livingroom_heat_scheduled
+  description: 'Pause living-room heating schedule '
+  triggers:
+  - entity_id: input_button.pause_run_livingroom
+    trigger: state
+  conditions: []
+  actions:
+  - device_id: dbcea9fad0b5ee0836baa64da3d43c6d
+    domain: climate
+    entity_id: 5c1b0844df56f5c309ec3755bb3617e1
+    type: set_hvac_mode
+    hvac_mode: 'off'
+  - delay:
+      hours: 0
+      minutes: 0
+      seconds: 5
+      milliseconds: 0
+  - if:
+    - condition: state
+      entity_id: binary_sensor.at_least_one_trv_heating
+      state: 'off'
+    then:
+    - device_id: 20dc01c3259704cb2f837d1d39ded34d
+      domain: climate
+      entity_id: 63697b96cb8740ab1b43e0c0dd868897
+      type: set_hvac_mode
+      hvac_mode: 'off'
+  - delay: '{{(states(''input_number.heating_pause_hrs_livingroom'')|float) * 3600}}'
+  - device_id: dbcea9fad0b5ee0836baa64da3d43c6d
+    domain: climate
+    entity_id: 5c1b0844df56f5c309ec3755bb3617e1
+    type: set_hvac_mode
+    hvac_mode: heat
+  mode: single
+- id: '1733930392914'
+  alias: pause_all
+  description: ''
+  triggers:
+  - entity_id:
+    - input_button.pause_run_all
+    trigger: state
+  conditions: []
+  actions:
+  - entity_id: climate.lumi_lumi_airrtc_agl001_thermostat
+    action: homeassistant.turn_off
+  - entity_id: climate.lumi_lumi_airrtc_agl001_thermostat_2
+    action: homeassistant.turn_off
+  - entity_id: climate.lumi_lumi_airrtc_agl001_2_thermostat_2
+    action: homeassistant.turn_off
+  - entity_id: climate.lumi_lumi_airrtc_agl001_3_thermostat_2
+    action: homeassistant.turn_off
+  - entity_id: climate.moes_bht_002_thermostat_boiler_thermostat
+    action: homeassistant.turn_off
+  - delay: '{{(states(''input_number.heating_pause_hrs_all'')|float) * 3600}}'
+  - entity_id: climate.lumi_lumi_airrtc_agl001_thermostat
+    action: homeassistant.turn_on
+  - entity_id: climate.lumi_lumi_airrtc_agl001_thermostat_2
+    action: homeassistant.turn_on
+  - entity_id: climate.lumi_lumi_airrtc_agl001_2_thermostat_2
+    action: homeassistant.turn_on
+  - entity_id: climate.lumi_lumi_airrtc_agl001_3_thermostat_2
+    action: homeassistant.turn_on
+  mode: single
+- id: '1733930730438'
+  alias: cancel_pause_run_all
+  description: ''
+  triggers:
+  - entity_id:
+    - input_button.cancel_pause_run_all
+    trigger: state
+  conditions: []
+  actions:
+  - entity_id: climate.lumi_lumi_airrtc_agl001_thermostat
+    action: homeassistant.turn_on
+  - entity_id: climate.lumi_lumi_airrtc_agl001_thermostat_2
+    action: homeassistant.turn_on
+  - entity_id: climate.lumi_lumi_airrtc_agl001_2_thermostat_2
+    action: homeassistant.turn_on
+  - entity_id: climate.lumi_lumi_airrtc_agl001_3_thermostat_2
+    action: homeassistant.turn_on
+  mode: single
+- id: '1734016331833'
+  alias: cancel_pause_run_livingroom
+  description: cancel_pause_run_livingroom
+  triggers:
+  - entity_id:
+    - input_button.cancel_pause_run_livingroom
+    trigger: state
+  conditions: []
+  actions:
+  - device_id: dbcea9fad0b5ee0836baa64da3d43c6d
+    domain: climate
+    entity_id: 5c1b0844df56f5c309ec3755bb3617e1
+    type: set_hvac_mode
+    hvac_mode: heat
+- id: '1734098293469'
+  alias: cancel_pause_run_bedroom
+  description: cancel_pause_run_bedroom
+  triggers:
+  - entity_id:
+    - input_button.cancel_pause_run_bedroom
+    trigger: state
+  conditions: []
+  actions:
+  - device_id: 9470e8ee43e6bb1619a36a1590b2b378
+    domain: climate
+    entity_id: 0f58174527e47da764c95cd45b8ef49b
+    type: set_hvac_mode
+    hvac_mode: heat
+  mode: single
+- id: '1734100387956'
+  alias: auto_backup
+  description: ''
+  triggers:
+  - trigger: time
+    at: 03:00:00
+  conditions: []
+  actions:
+  - action: hassio.backup_full
+    metadata: {}
+    data:
+      compressed: true
+      homeassistant_exclude_database: false
+  mode: single
+- id: '1735990099358'
+  alias: boost_spareroom_1
+  description: Boost spareroom_1 heat for specified time
+  triggers:
+  - entity_id:
+    - input_button.boost_spareroom_1
+    trigger: state
+  conditions: []
+  actions:
+  - target:
+      entity_id: input_number.pre_boost_temp_spareroom_1
+    data:
+      value: '{{ float(state_attr("climate.lumi_lumi_airrtc_agl001_3_thermostat_2",
+        "temperature"))}}'
+    action: input_number.set_value
+  - target:
+      entity_id: climate.lumi_lumi_airrtc_agl001_3_thermostat_2
+    data:
+      temperature: 24
+      hvac_mode: heat
+    enabled: true
+    action: climate.set_temperature
+  - delay: '{{(states(''input_number.boost_time_spareroom_1'')|float) * 60}}'
+  - if:
+    - condition: state
+      entity_id: schedule.thermostat_schedule_spareroom_1
+      state: 'on'
+    then:
+    - target:
+        entity_id: climate.lumi_lumi_airrtc_agl001_3_thermostat_2
+      data:
+        temperature: '{{states(''input_number.pre_boost_temp_spareroom_1'')}}'
+        hvac_mode: heat
+      action: climate.set_temperature
+    else:
+    - target:
+        entity_id: climate.lumi_lumi_airrtc_agl001_3_thermostat_2
+      data:
+        temperature: 7
+        hvac_mode: heat
+      enabled: true
+      action: climate.set_temperature
+    enabled: true
+  mode: single
+- id: '1735990197402'
+  alias: cancel_boost_spareroom_1
+  description: Cancel boost spareroom 1
+  triggers:
+  - entity_id:
+    - input_button.cancel_boost_spareroom_1
+    trigger: state
+  conditions: []
+  actions:
+  - if:
+    - condition: state
+      entity_id: schedule.thermostat_schedule_spareroom_1
+      state: 'on'
+    then:
+    - target:
+        entity_id: climate.lumi_lumi_airrtc_agl001_3_thermostat_2
+      data:
+        temperature: '{{states(''input_number.pre_boost_temp_spareroom_1'')}}'
+        hvac_mode: heat
+      action: climate.set_temperature
+    else:
+    - target:
+        entity_id: climate.lumi_lumi_airrtc_agl001_3_thermostat_2
+      data:
+        temperature: 7
+        hvac_mode: heat
+      enabled: true
+      action: climate.set_temperature
+    enabled: true
+  mode: single
+- id: '1735990273784'
+  alias: cancel_pause_run_spareroom_1
+  description: cancel_pause_run_spareroom_1
+  triggers:
+  - entity_id:
+    - automation.cancel_pause_run_spareroom_1
+    trigger: state
+  conditions: []
+  actions:
+  - device_id: 391ae63110fe006740f864b644d9e561
+    domain: climate
+    entity_id: 67e24de877dd3f9c9696db48f4d6e988
+    type: set_hvac_mode
+    hvac_mode: heat
+  mode: single
+- id: '1736015036255'
+  alias: livingroom_set_temp_scheduled
+  description: Set livingroom thermostat to on and off temps
+  triggers:
+  - entity_id: schedule.thermostat_schedule_livingroom
+    variables:
+      t_state: '{{trigger.to_state.state}}'
+    trigger: state
+  - entity_id: input_button.set_schedule_temp_livingroom
+    variables:
+      t_state: 'on'
+    trigger: state
+  conditions:
+  - condition: and
+    conditions:
+    - condition: template
+      value_template: '{{ is_state(''schedule.thermostat_schedule_livingroom'', t_state)
+        }}'
+    - condition: device
+      device_id: dbcea9fad0b5ee0836baa64da3d43c6d
+      domain: climate
+      entity_id: 5c1b0844df56f5c309ec3755bb3617e1
+      type: is_hvac_mode
+      hvac_mode: heat
+    - condition: template
+      value_template: '{{is_state_attr(''automation.boost_livingroom_2'', ''current'',
+        0)}}'
+  actions:
+  - target:
+      entity_id: climate.lumi_lumi_airrtc_agl001_2_thermostat_2
+    data:
+      temperature: '{{ iif(t_state == "on", states("input_number.schedule_target_temp_livingroom"),
+        7) }}'
+      hvac_mode: heat
+    action: climate.set_temperature
+  mode: single
+- id: '1738426446433'
+  alias: spareroom_2_set_temp_scheduled
+  description: Set spareroom_2 thermostat to on and off temps
+  triggers:
+  - entity_id: schedule.thermostat_schedule_spareroom_2
+    variables:
+      t_state: '{{trigger.to_state.state}}'
+    trigger: state
+  - entity_id: input_button.set_schedule_temp_spareroom_2
+    variables:
+      t_state: 'on'
+    trigger: state
+  conditions:
+  - condition: and
+    conditions:
+    - condition: template
+      value_template: '{{ is_state(''schedule.thermostat_schedule_spareroom_2'', t_state)
+        }}'
+    - condition: device
+      device_id: 5439e40f3926600dac9053e9110a4b41
+      domain: climate
+      entity_id: cfeb3d2bfc751e7888d064f208935087
+      type: is_hvac_mode
+      hvac_mode: heat
+    - condition: template
+      value_template: '{{is_state_attr(''automation.boost_spareroom_2'', ''current'',
+        0)}}'
+  actions:
+  - target:
+      entity_id: climate.lumi_lumi_airrtc_agl001_thermostat_2
+    data:
+      temperature: '{{ iif(t_state == "on", states("input_number.schedule_target_temp_spareroom_2"),
+        7) }}'
+      hvac_mode: heat
+    action: climate.set_temperature
+  mode: single
+- id: '1738426653242'
+  alias: boost_spareroom_2
+  description: Boost spareroom_2 heat for specified time
+  triggers:
+  - entity_id:
+    - input_button.boost_spareroom_2
+    trigger: state
+  conditions: []
+  actions:
+  - target:
+      entity_id: input_number.pre_boost_temp_spareroom_2
+    data:
+      value: '{{ float(state_attr("climate.lumi_lumi_airrtc_agl001_thermostat_2",
+        "temperature"))}}'
+    action: input_number.set_value
+  - target:
+      entity_id: climate.lumi_lumi_airrtc_agl001_thermostat_2
+    data:
+      temperature: 24
+      hvac_mode: heat
+    enabled: true
+    action: climate.set_temperature
+  - delay: '{{(states(''input_number.boost_time_spareroom_2'')|float) * 2}}'
+  - if:
+    - condition: state
+      entity_id: schedule.thermostat_schedule_spareroom_2
+      state: 'on'
+    then:
+    - target:
+        entity_id: climate.lumi_lumi_airrtc_agl001_thermostat_2
+      data:
+        temperature: '{{states(''input_number.pre_boost_temp_spareroom_1'')}}'
+        hvac_mode: heat
+      action: climate.set_temperature
+    else:
+    - target:
+        entity_id: climate.lumi_lumi_airrtc_agl001_thermostat_2
+      data:
+        temperature: 7
+        hvac_mode: heat
+      enabled: true
+      action: climate.set_temperature
+    enabled: true
+  mode: single
+- id: '1738427017331'
+  alias: pause_spareroom_2_heat_schedule
+  description: ''
+  triggers:
+  - entity_id:
+    - input_button.pause_run_spareroom_2
+    trigger: state
+  conditions: []
+  actions:
+  - device_id: 5439e40f3926600dac9053e9110a4b41
+    domain: climate
+    entity_id: cfeb3d2bfc751e7888d064f208935087
+    type: set_hvac_mode
+    hvac_mode: 'off'
+  - delay:
+      hours: 0
+      minutes: 0
+      seconds: 5
+      milliseconds: 0
+  - if:
+    - condition: state
+      entity_id: binary_sensor.at_least_one_trv_heating
+      state: 'off'
+    then:
+    - device_id: 20dc01c3259704cb2f837d1d39ded34d
+      domain: climate
+      entity_id: 63697b96cb8740ab1b43e0c0dd868897
+      type: set_hvac_mode
+      hvac_mode: 'off'
+  - delay: '{{(states(''input_number.heating_pause_hrs_spareroom_2'')|float) * 3600}}'
+  - device_id: 5439e40f3926600dac9053e9110a4b41
+    domain: climate
+    entity_id: cfeb3d2bfc751e7888d064f208935087
+    type: set_hvac_mode
+    hvac_mode: heat
+  mode: single
+- id: '1738427478166'
+  alias: cancel_pause_run_spareroom_2
+  description: cancel_pause_run_spareroom_2
+  triggers:
+  - entity_id:
+    - input_button.cancel_pause_run_spareroom_2
+    trigger: state
+  conditions: []
+  actions:
+  - device_id: 5439e40f3926600dac9053e9110a4b41
+    domain: climate
+    entity_id: cfeb3d2bfc751e7888d064f208935087
+    type: set_hvac_mode
+    hvac_mode: heat
+  mode: single
+- id: '1738427524010'
+  alias: cancel_boost_spareroom_2
+  description: Cancel boost spareroom 2
+  triggers:
+  - entity_id:
+    - automation.cancel_boost_spareroom_2
+    trigger: state
+  conditions: []
+  actions:
+  - if:
+    - condition: state
+      entity_id: schedule.thermostat_schedule_spareroom_2
+      state: 'on'
+    then:
+    - target:
+        entity_id: climate.lumi_lumi_airrtc_agl001_thermostat_2
+      data:
+        temperature: '{{states(''input_number.pre_boost_temp_spareroom_2'')}}'
+        hvac_mode: heat
+      action: climate.set_temperature
+    else:
+    - target:
+        entity_id: climate.lumi_lumi_airrtc_agl001_thermostat_2
+      data:
+        temperature: 7
+        hvac_mode: heat
+      enabled: true
+      action: climate.set_temperature
+    enabled: true
+  mode: single

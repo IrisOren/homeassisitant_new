@@ -1,0 +1,81 @@
+
+## Loads default set of integrations. Do not remove.
+#default_config:
+#
+## Load frontend themes from the themes folder
+#frontend:
+#  themes: !include_dir_merge_named themes
+#
+#automation: !include automations.yaml
+#script: !include scripts.yaml
+#scene: !include scenes.yaml
+
+
+
+# Loads default set of integrations. Do not remove.
+default_config:
+
+# Load frontend themes from the themes folder
+frontend:
+  themes: !include_dir_merge_named themes
+
+# Text to speech
+tts:
+  - platform: google_translate
+
+automation: !include automations.yaml
+script: !include scripts.yaml
+scene: !include scenes.yaml
+schedule: !include schedule.yaml
+python_script:
+input_number: !include input_number.yaml
+
+       
+template:
+    - binary_sensor:
+      - name: "at_least_one_trv_active"
+      #- description: "Binary indicator for at least one trv being in the on state for switching on the boiler"
+        state: >
+          {% if is_state("climate.lumi_lumi_airrtc_agl001_thermostat", "heat") or is_state("climate.lumi_lumi_airrtc_agl001_2_thermostat_2", "heat") or is_state("climate.lumi_lumi_airrtc_agl001_thermostat_3", "heat") or is_state("climate.lumi_lumi_airrtc_agl001_thermostat_2", "heat")%}
+              True
+          {% else %}
+            False
+          {% endif %}
+      - name: "mainbed_trv_temp_switch_on"
+      #additional term -0.2 added to RHS to ensure that TRV is open when boiler turns on 
+        state: >
+          {{ float(state_attr("climate.lumi_lumi_airrtc_agl001_thermostat", "current_temperature")) < float(state_attr("climate.lumi_lumi_airrtc_agl001_thermostat", "temperature")-0.2) }}
+      - name: "mainbed_trv_temp_switch_off"
+        state: >
+          {{ float(state_attr("climate.lumi_lumi_airrtc_agl001_thermostat", "current_temperature")) > float(state_attr("climate.lumi_lumi_airrtc_agl001_thermostat", "temperature")-0.2) }}
+      - name: "livingroom_trv_temp_switch_on"
+        state: >
+          {{ float(state_attr("climate.lumi_lumi_airrtc_agl001_2_thermostat_2", "current_temperature")) < float(state_attr("climate.lumi_lumi_airrtc_agl001_2_thermostat_2", "temperature")-0.2) }}
+      - name: "livingroom_trv_temp_switch_off"
+        state: >
+          {{ float(state_attr("climate.lumi_lumi_airrtc_agl001_2_thermostat_2", "current_temperature")) > float(state_attr("climate.lumi_lumi_airrtc_agl001_2_thermostat_2", "temperature")-0.2) }}
+      - name: "spareroom1_trv_temp_switch_on"
+        state: >
+          {{ float(state_attr("climate.lumi_lumi_airrtc_agl001_3_thermostat_2", "current_temperature")) < float(state_attr("climate.lumi_lumi_airrtc_agl001_3_thermostat_2", "temperature")-0.2) }}
+      - name: "spareroom1_trv_temp_switch_off"
+        state: >
+          {{ float(state_attr("climate.lumi_lumi_airrtc_agl001_3_thermostat_2", "current_temperature")) > float(state_attr("climate.lumi_lumi_airrtc_agl001_3_thermostat_2", "temperature")-0.2) }}  
+      - name: "spareroom2_trv_temp_switch_on"
+        state: >
+          {{ float(state_attr("climate.lumi_lumi_airrtc_agl001_thermostat_2", "current_temperature")) < float(state_attr("climate.lumi_lumi_airrtc_agl001_thermostat_2", "temperature")-0.2) }}
+      - name: "spareroom2_trv_temp_switch_off"
+        state: >
+          {{ float(state_attr("climate.lumi_lumi_airrtc_agl001_thermostat_2", "current_temperature")) > float(state_attr("climate.lumi_lumi_airrtc_agl001_thermostat_2", "temperature")-0.2) }}  
+      - name: "at_least_one_trv_heating"
+        state: >
+          {{ is_state("binary_sensor.mainbed_trv_temp_switch_on", "on") or is_state("binary_sensor.livingroom_trv_temp_switch_on", "on")  or is_state("binary_sensor.spareroom1_trv_temp_switch_on", "on") or is_state("binary_sensor.spareroom2_trv_temp_switch_on", "on") }}
+      
+
+group:
+  thermostats:
+    name: trv
+    entities:
+      - climate.lumi_lumi_airrtc_agl001_thermostat
+      - climate.lumi_lumi_airrtc_agl001_thermostat_2
+      - climate.lumi_lumi_airrtc_agl001_3_thermostat_2
+      - climate.lumi_lumi_airrtc_agl001_thermostat_2
